@@ -283,7 +283,7 @@ export class FlowerScene {
   drawParticles(dt) {
     const ctx = this.ctx;
     ctx.clearRect(0, 0, this.viewW, this.viewH);
-    if (this.state.petals && Math.random() < dt * 7) {
+    if (this.state.petals && Math.random() < dt * 7 * Math.min(1, this.viewW / 1200)) {
       const slot = this.slots[Math.floor(Math.random() * this.slots.length)];
       const col = slot.species.colors[slot.color] || slot.species.colors[0];
       this.addParticle(Math.random() * this.viewW, -12, -12 + Math.random() * 24, 30 + Math.random() * 30, col.tip, 24);

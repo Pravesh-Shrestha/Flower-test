@@ -333,3 +333,76 @@ input[type="text"] {
     font-size: 15px;
   }
 }
+
+/* Phones held upright: one row of buttons above the studio sheet. */
+@media (max-width: 720px) {
+  .controls,
+  .panel-closed .controls {
+    flex-wrap: nowrap;
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+  }
+
+  .controls button {
+    white-space: nowrap;
+  }
+
+  .controls #btn-full {
+    display: none;
+  }
+
+  .panel {
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  }
+
+  .panel-closed .controls {
+    bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Phones held sideways: a slimmer side panel leaves room for the bouquet. */
+@media (max-height: 500px) and (min-width: 721px) {
+  :root {
+    --panel-w: 290px;
+  }
+
+  .controls {
+    left: max(10px, env(safe-area-inset-left));
+    bottom: 10px;
+    gap: 6px;
+  }
+
+  .panel {
+    padding-right: max(14px, env(safe-area-inset-right));
+  }
+
+  .note {
+    top: 10px;
+    font-size: 15px;
+  }
+}
+
+/* Fingers need bigger targets than a mouse does. */
+@media (pointer: coarse) {
+  button {
+    min-height: 40px;
+    touch-action: manipulation;
+  }
+
+  button.swatch {
+    width: 40px;
+    height: 40px;
+  }
+
+  input[type="range"] {
+    height: 32px;
+  }
+
+  .check {
+    min-height: 36px;
+  }
+
+  input[type="text"] {
+    font-size: 16px; /* stops iOS zooming the page on focus */
+  }
+}

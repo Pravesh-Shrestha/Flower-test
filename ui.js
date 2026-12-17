@@ -235,7 +235,7 @@ export function setupUI(FlowerScene) {
   // --- Playback controls ---
   const sync = () => {
     $("btn-toggle").textContent = scene.paused ? "Play" : "Pause";
-    $("btn-cam").textContent = scene.autoCamera ? "Auto spin: on" : "Auto spin: off";
+    $("btn-cam").textContent = scene.autoCamera ? "Spin: on" : "Spin: off";
   };
   const toggle = () => {
     scene.paused = !scene.paused;
@@ -257,6 +257,9 @@ export function setupUI(FlowerScene) {
   $("btn-replay").addEventListener("click", replay);
   $("btn-cam").addEventListener("click", autoCam);
   $("btn-full").addEventListener("click", fullscreen);
+
+  // iPhones have no page fullscreen, so do not offer a button that does nothing.
+  $("btn-full").hidden = !document.documentElement.requestFullscreen;
 
   // --- Panel open / close ---
   const layout = () => {
@@ -292,7 +295,7 @@ export function setupUI(FlowerScene) {
     tip.hidden = slot < 0;
     if (slot >= 0) {
       const { species, color } = scene.slots[slot];
-      tip.textContent = `${species.colors[color].name} ${species.name.toLowerCase()} · click to replace`;
+      tip.textContent = `${species.colors[color].name} ${species.name.toLowerCase()} · ${e.pointerType === "mouse" ? "click" : "tap"} to replace`;
       tip.style.left = `${e.clientX}px`;
       tip.style.top = `${e.clientY}px`;
     }
