@@ -2,16 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Flower — Lily Bouquet &amp; Morpho Butterfly</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Flower — Interactive 3D ASCII Bouquet</title>
   <style>
     :root {
       color-scheme: dark;
       --bg: #050505;
-      --fg: #e6e6e6;
-      --muted: rgba(255, 255, 255, 0.55);
-      --pill: rgba(20, 20, 24, 0.72);
-      --border: rgba(255, 255, 255, 0.14);
+      --fg: #bebebe;
+      --dim: #828282;
+      --pill: rgba(16, 16, 20, 0.72);
+      --border: rgba(255, 255, 255, 0.16);
     }
 
     * {
@@ -26,27 +26,39 @@
       height: 100%;
       background: var(--bg);
       color: var(--fg);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace;
       overflow: hidden;
+      touch-action: none;
     }
 
-    main {
-      width: 100%;
-      height: 100dvh;
-      display: grid;
-      place-items: center;
-      position: relative;
-    }
-
-    video {
-      max-width: 100vw;
-      max-height: 100dvh;
-      width: auto;
-      height: auto;
-      aspect-ratio: 9 / 16;
+    #stage {
       display: block;
-      background: var(--bg);
-      cursor: pointer;
+      width: 100vw;
+      height: 100dvh;
+      cursor: grab;
+    }
+
+    #stage:active {
+      cursor: grabbing;
+    }
+
+    .hud {
+      position: fixed;
+      left: 24px;
+      bottom: 22px;
+      font-size: 13px;
+      line-height: 1.4;
+      pointer-events: none;
+      user-select: none;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+    }
+
+    .hud .title {
+      color: var(--fg);
+    }
+
+    .hud .meta {
+      color: var(--dim);
     }
 
     .controls {
@@ -54,8 +66,10 @@
       right: 18px;
       bottom: 18px;
       display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
       gap: 8px;
-      opacity: 0.7;
+      opacity: 0.78;
       transition: opacity 0.2s ease;
     }
 
@@ -79,89 +93,42 @@
     }
 
     button:hover {
-      border-color: rgba(255, 255, 255, 0.35);
+      border-color: rgba(255, 255, 255, 0.4);
+      color: #ffffff;
     }
 
-    .hint {
-      position: fixed;
-      left: 18px;
-      bottom: 24px;
-      font-size: 11px;
-      color: var(--muted);
-      pointer-events: none;
-      user-select: none;
-    }
+    @media (max-width: 640px) {
+      .hud {
+        left: 14px;
+        bottom: 64px;
+        font-size: 11px;
+      }
 
-    @media (max-width: 600px) {
-      .hint {
-        display: none;
+      .controls {
+        left: 14px;
+        right: 14px;
+        bottom: 14px;
+        justify-content: center;
       }
     }
   </style>
 </head>
 <body>
-  <main>
-    <video id="player" autoplay loop muted playsinline preload="auto" aria-label="3D ASCII lily bouquet and morpho butterfly animation">
-      <source src="flower.mp4" type="video/mp4" />
-      Your browser does not support HTML5 video.
-    </video>
+  <canvas id="stage" aria-label="Interactive 3D ASCII lily bouquet and morpho butterfly"></canvas>
 
-    <div class="hint">Space: pause/play · R: restart</div>
+  <div class="hud">
+    <div class="title">Flower · drag to orbit · scroll to zoom</div>
+    <div class="meta" id="hud-angle">rotation 030.00°   bloom 0%</div>
+    <div class="meta" id="hud-letters">letters 0</div>
+  </div>
 
-    <div class="controls" aria-label="Playback controls">
-      <button id="toggleBtn" type="button">Pause</button>
-      <button id="restartBtn" type="button">Restart</button>
-      <button id="fullBtn" type="button">Fullscreen</button>
-    </div>
-  </main>
+  <div class="controls" aria-label="Scene controls">
+    <button id="btn-toggle" type="button">Pause</button>
+    <button id="btn-replay" type="button">Replay</button>
+    <button id="btn-cam" type="button">Auto Cam: On</button>
+    <button id="btn-full" type="button">Fullscreen</button>
+  </div>
 
-  <script>
-    const video = document.getElementById("player");
-    const toggleBtn = document.getElementById("toggleBtn");
-    const restartBtn = document.getElementById("restartBtn");
-    const fullBtn = document.getElementById("fullBtn");
-
-    function syncLabel() {
-      toggleBtn.textContent = video.paused ? "Play" : "Pause";
-    }
-
-    function togglePlay() {
-      if (video.paused) {
-        video.play().catch(() => {});
-      } else {
-        video.pause();
-      }
-      syncLabel();
-    }
-
-    function restart() {
-      video.currentTime = 0;
-      video.play().catch(() => {});
-      syncLabel();
-    }
-
-    video.addEventListener("click", togglePlay);
-    video.addEventListener("play", syncLabel);
-    video.addEventListener("pause", syncLabel);
-    toggleBtn.addEventListener("click", togglePlay);
-    restartBtn.addEventListener("click", restart);
-
-    fullBtn.addEventListener("click", () => {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen?.().catch(() => {});
-      } else {
-        document.exitFullscreen?.().catch(() => {});
-      }
-    });
-
-    window.addEventListener("keydown", (event) => {
-      if (event.code === "Space") {
-        event.preventDefault();
-        togglePlay();
-      } else if (event.key === "r" || event.key === "R") {
-        restart();
-      }
-    });
-  </script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>
