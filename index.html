@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flower — Lily Bouquet &amp; Morpho Butterfly</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #050505;
+      --fg: #e6e6e6;
+      --muted: rgba(255, 255, 255, 0.55);
+      --pill: rgba(20, 20, 24, 0.72);
+      --border: rgba(255, 255, 255, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      overflow: hidden;
+    }
+
+    main {
+      width: 100%;
+      height: 100dvh;
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+
+    video {
+      max-width: 100vw;
+      max-height: 100dvh;
+      width: auto;
+      height: auto;
+      aspect-ratio: 9 / 16;
+      display: block;
+      background: var(--bg);
+      cursor: pointer;
+    }
+
+    .controls {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      display: flex;
+      gap: 8px;
+      opacity: 0.7;
+      transition: opacity 0.2s ease;
+    }
+
+    .controls:hover,
+    .controls:focus-within {
+      opacity: 1;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--pill);
+      color: var(--fg);
+      font: inherit;
+      font-size: 12px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    button:hover {
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .hint {
+      position: fixed;
+      left: 18px;
+      bottom: 24px;
+      font-size: 11px;
+      color: var(--muted);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    @media (max-width: 600px) {
+      .hint {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <video id="player" autoplay loop muted playsinline preload="auto" aria-label="3D ASCII lily bouquet and morpho butterfly animation">
+      <source src="flower.mp4" type="video/mp4" />
+      Your browser does not support HTML5 video.
+    </video>
+
+    <div class="hint">Space: pause/play · R: restart</div>
+
+    <div class="controls" aria-label="Playback controls">
+      <button id="toggleBtn" type="button">Pause</button>
+      <button id="restartBtn" type="button">Restart</button>
+      <button id="fullBtn" type="button">Fullscreen</button>
+    </div>
+  </main>
+
+  <script>
+    const video = document.getElementById("player");
+    const toggleBtn = document.getElementById("toggleBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const fullBtn = document.getElementById("fullBtn");
+
+    function syncLabel() {
+      toggleBtn.textContent = video.paused ? "Play" : "Pause";
+    }
+
+    function togglePlay() {
+      if (video.paused) {
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+      syncLabel();
+    }
+
+    function restart() {
+      video.currentTime = 0;
+      video.play().catch(() => {});
+      syncLabel();
+    }
+
+    video.addEventListener("click", togglePlay);
+    video.addEventListener("play", syncLabel);
+    video.addEventListener("pause", syncLabel);
+    toggleBtn.addEventListener("click", togglePlay);
+    restartBtn.addEventListener("click", restart);
+
+    fullBtn.addEventListener("click", () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    window.addEventListener("keydown", (event) => {
+      if (event.code === "Space") {
+        event.preventDefault();
+        togglePlay();
+      } else if (event.key === "r" || event.key === "R") {
+        restart();
+      }
+    });
+  </script>
+</body>
+</html>
