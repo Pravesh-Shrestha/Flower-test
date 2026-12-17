@@ -7,7 +7,25 @@
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <canvas id="stage" aria-label="Interactive 3D ASCII bouquet. Drag to rotate, click a flower to replace it."></canvas>
+  <svg hidden xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/></symbol>
+    <symbol id="i-spin" viewBox="0 0 24 24"><path d="M20 12c0 2.2-3.6 4-8 4s-8-1.8-8-4 3.6-4 8-4c1.6 0 3 .2 4.3.6M10 13l3 3-3 3"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+    <symbol id="i-studio" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-bouquet" viewBox="0 0 24 24"><circle cx="8" cy="7" r="3"/><circle cx="16" cy="7" r="3"/><circle cx="12" cy="10" r="3"/><path d="M7 12l5 9 5-9"/></symbol>
+    <symbol id="i-flower" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><path d="M12 9.5C9 7 10 3 12 3s3 4 0 6.5M14.5 12c2.500-3 6.5-2 6.500 0s-4 3-6.5 0M12 14.500c3 2.500 2 6.500 0 6.5s-3-4 0-6.5M9.5 12c-2.5 3-6.5 2-6.5 0s4-3 6.500 0"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 7 7 6 7 4.500S10 3 12 7c2-4 5-4 5-2.500S15 7 12 7"/></symbol>
+    <symbol id="i-scene" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18 16l.8 2.2L21 19l-2.2.8L18 22l-.8-2.2L15 19l2.2-.8z"/></symbol>
+    <symbol id="i-wrap" viewBox="0 0 24 24"><path d="M4 6l4 2 4-4 4 4 4-2-8 15z"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-5.7-5.700l-1.5 1.5M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 5.700 5.700l1.500-1.500"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><path d="M12 4v10M8 10l4 4 4-4M5 19h14"/></symbol>
+    <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h.01M15 15h.01M12 12h.01M15 9h.01M9 15h.01"/></symbol>
+  </svg>
+
+  <canvas id="stage" aria-label="Interactive 3D bouquet. Drag to rotate, click a flower to replace it."></canvas>
 
   <canvas id="fx" aria-hidden="true"></canvas>
 
@@ -16,21 +34,21 @@
   <div id="toast" class="toast" role="status"></div>
 
   <nav class="controls" aria-label="Scene controls">
-    <button id="btn-toggle" type="button">Pause</button>
-    <button id="btn-replay" type="button">Replay</button>
-    <button id="btn-cam" type="button">Spin: on</button>
-    <button id="btn-full" type="button">Fullscreen</button>
-    <button id="btn-panel" type="button" class="accent" aria-controls="panel" aria-expanded="true">Hide studio</button>
+    <button id="btn-toggle" type="button"><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg><span>Pause</span></button>
+    <button id="btn-replay" type="button"><svg class="icon" aria-hidden="true"><use href="#i-replay"/></svg><span>Replay</span></button>
+    <button id="btn-cam" type="button"><svg class="icon" aria-hidden="true"><use href="#i-spin"/></svg><span>Spin: on</span></button>
+    <button id="btn-full" type="button"><svg class="icon" aria-hidden="true"><use href="#i-full"/></svg><span>Fullscreen</span></button>
+    <button id="btn-panel" type="button" class="accent" aria-controls="panel" aria-expanded="true"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg><span>Close</span></button>
   </nav>
 
   <aside id="panel" class="panel" aria-label="Bouquet studio">
     <section>
-      <h2>Ready-made bouquets</h2>
+      <h2><svg class="icon" aria-hidden="true"><use href="#i-bouquet"/></svg>Ready-made bouquets</h2>
       <div id="presets" class="row"></div>
     </section>
 
     <section>
-      <h2>Flowers</h2>
+      <h2><svg class="icon" aria-hidden="true"><use href="#i-flower"/></svg>Flowers</h2>
       <div id="gallery" class="gallery"></div>
     </section>
 
@@ -43,14 +61,14 @@
     </section>
 
     <section>
-      <h2>Wrapping paper</h2>
+      <h2><svg class="icon" aria-hidden="true"><use href="#i-wrap"/></svg>Wrapping paper</h2>
       <div id="wraps" class="row"></div>
-      <h2>Ribbon</h2>
+      <h2><svg class="icon" aria-hidden="true"><use href="#i-gift"/></svg>Ribbon</h2>
       <div id="ribbons" class="row"></div>
     </section>
 
     <section>
-      <h2>Scene</h2>
+      <h2><svg class="icon" aria-hidden="true"><use href="#i-scene"/></svg>Scene</h2>
       <label class="field">Bloom <input id="bloom" type="range" min="0" max="100" value="100" /></label>
       <div class="field">Butterflies <div id="flies" class="row"></div></div>
       <label class="check"><input id="petals" type="checkbox" checked /> Falling petals</label>
@@ -58,11 +76,11 @@
     </section>
 
     <section>
-      <h2>Gift it</h2>
+      <h2><svg class="icon" aria-hidden="true"><use href="#i-gift"/></svg>Gift it</h2>
       <input id="message" type="text" maxlength="120" placeholder="Write a message for the card" aria-label="Card message" />
       <div class="row">
-        <button id="btn-link" type="button">Copy share link</button>
-        <button id="btn-save" type="button">Save picture</button>
+        <button id="btn-link" type="button"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg><span>Copy share link</span></button>
+        <button id="btn-save" type="button"><svg class="icon" aria-hidden="true"><use href="#i-image"/></svg><span>Save picture</span></button>
       </div>
     </section>
   </aside>

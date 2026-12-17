@@ -182,6 +182,8 @@ export class FlowerScene {
     this.userYaw = rad(CFG.startAngle);
     this.userTilt = rad(CFG.cameraTilt);
     this.userZoom = 1.0;
+    this.yawOffset = 0; // how far dragging has turned the spinning bouquet
+    this.spinYaw = this.userYaw;
 
     this.buildWrapping();
     this.buildFlowers();
@@ -318,24 +320,17 @@ export class FlowerScene {
     const forming = t < 1;
     const animSeconds = forming ? (t - 1) * CFG.introSeconds : (phase * CFG.loopSeconds) / TAU;
 
-    let yaw = this.userYaw;
-    let tilt = this.userTilt;
-    let zoom = this.userZoom;
+    this.spinYaw = phase + CFG.closeupSlowdown * Math.sin(phase) + rad(CFG.startAngle);
+    if (this.autoCamera) this.userYaw = this.spinYaw + this.yawOffset;
+    const yaw = this.userYaw;
+    const tilt = this.userTilt;
     let close = 0;
-    if (this.autoCamera) {
-      yaw = phase + CFG.closeupSlowdown * Math.sin(phase) + rad(CFG.startAngle);
-      tilt = rad(CFG.cameraTilt);
-      if (!forming && this.state.closeups) {
-        const [begin, full, leave, end] = CFG.closeupTimes;
-        const u = phase / TAU;
-        close = smoothstep(begin, full, u) * smoothstep(end, leave, u);
-      }
-      zoom = Math.pow(CFG.closeupZoom, close);
-      this.userYaw = yaw;
-      this.userTilt = tilt;
-      this.userZoom = zoom;
+    if (this.autoCamera && !forming && this.state.closeups) {
+      const [begin, full, leave, end] = CFG.closeupTimes;
+      const u = phase / TAU;
+      close = smoothstep(begin, full, u) * smoothstep(end, leave, u);
     }
-
+    const zoom = this.userZoom * Math.pow(CFG.closeupZoom, close);
     const cy = Math.cos(yaw);
     const sy = -Math.sin(yaw); // negated to match the camera in flower.py
     const cx = Math.cos(tilt);
@@ -347,7 +342,7 @@ export class FlowerScene {
 
     const hero = this.slots[CFG.closeupLily].heads[0];
     const [hx, hy] = rot(...[0, 1, 2].map((k) => hero.origin[k] + hero.frame[1][k] * 0.45));
-    const shift = this.autoCamera ? (1 - 1 / Math.max(1, zoom)) / (1 - 1 / CFG.closeupZoom) : 0;
+    const shift = close > 0 ? (1 - 1 / Math.pow(CFG.closeupZoom, close)) / (1 - 1 / CFG.closeupZoom) : 0;
     const panX = hx * shift;
     const panY = -CFG.centerHeight * (1 - shift) + hy * shift;
 

@@ -406,3 +406,65 @@ input[type="text"] {
     font-size: 16px; /* stops iOS zooming the page on focus */
   }
 }
+
+/* Icons */
+.icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#i-play,
+#i-dice {
+  stroke-width: 2.4;
+}
+
+.controls button,
+.panel .row button:not(.swatch) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+/* On upright phones the icon sits above its label. */
+@media (max-width: 720px) {
+  .controls button {
+    flex-direction: column;
+    gap: 3px;
+    flex: 1;
+    max-width: 92px;
+    padding: 6px 4px;
+    border-radius: 14px;
+    font-size: 10px;
+  }
+
+  .controls .icon {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* Keep the five desktop controls on one row beside the panel. */
+@media (min-width: 721px) {
+  .controls {
+    gap: 6px;
+  }
+
+  .controls button {
+    padding: 7px 9px;
+    gap: 5px;
+    white-space: nowrap;
+  }
+}

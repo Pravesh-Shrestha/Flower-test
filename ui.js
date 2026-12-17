@@ -55,6 +55,11 @@ export function setupUI(FlowerScene) {
     toastTimer = setTimeout(() => $("toast").classList.remove("show"), 2200);
   };
 
+  const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  const setButton = (id, name, label) => {
+    $(id).innerHTML = `${icon(name)}<span>${label}</span>`;
+  };
+
   const button = (parent, label, onClick, className = "") => {
     const el = document.createElement("button");
     el.type = "button";
@@ -141,7 +146,7 @@ export function setupUI(FlowerScene) {
   };
 
   PRESETS.forEach((preset, i) => button($("presets"), preset.name, () => applyBouquet(fromPreset(i))));
-  button($("presets"), "🎲 Surprise me", () => {
+  const surprise = button($("presets"), "", () => {
     const rand = (n) => Math.floor(Math.random() * n);
     const code = () => {
       const s = SPECIES[rand(SPECIES.length)];
@@ -156,6 +161,7 @@ export function setupUI(FlowerScene) {
       ribbon: rand(RIBBONS.length),
     });
   }, "accent");
+  surprise.innerHTML = `${icon("dice")}<span>Surprise me</span>`;
 
   const swatches = (parent, list, key) => {
     list.forEach((item, i) => {
@@ -234,8 +240,9 @@ export function setupUI(FlowerScene) {
 
   // --- Playback controls ---
   const sync = () => {
-    $("btn-toggle").textContent = scene.paused ? "Play" : "Pause";
-    $("btn-cam").textContent = scene.autoCamera ? "Spin: on" : "Spin: off";
+    setButton("btn-toggle", scene.paused ? "play" : "pause", scene.paused ? "Play" : "Pause");
+    setButton("btn-cam", "spin", scene.autoCamera ? "Spin: on" : "Spin: off");
+    $("btn-cam").setAttribute("aria-pressed", scene.autoCamera);
   };
   const toggle = () => {
     scene.paused = !scene.paused;
@@ -247,6 +254,7 @@ export function setupUI(FlowerScene) {
   };
   const autoCam = () => {
     scene.autoCamera = !scene.autoCamera;
+    if (scene.autoCamera) scene.yawOffset = scene.userYaw - scene.spinYaw; // resume without a jump
     sync();
   };
   const fullscreen = () => {
@@ -268,7 +276,7 @@ export function setupUI(FlowerScene) {
     scene.insetRight = open && !narrow ? $("panel").offsetWidth : 0;
     scene.insetBottom = narrow ? (open ? $("panel").offsetHeight : 0) + document.querySelector(".controls").offsetHeight + 16 : 0;
     scene.layout();
-    $("btn-panel").textContent = open ? "Hide studio" : "Design bouquet";
+    setButton("btn-panel", open ? "close" : "studio", open ? "Close" : "Studio");
     $("btn-panel").setAttribute("aria-expanded", open);
   };
   $("btn-panel").addEventListener("click", () => {
@@ -282,7 +290,6 @@ export function setupUI(FlowerScene) {
   let pinch = 0;
 
   const zoomBy = (factor) => {
-    scene.autoCamera = false;
     scene.userZoom = clamp(scene.userZoom * factor, 0.65, 3.2);
     sync();
   };
@@ -330,7 +337,7 @@ export function setupUI(FlowerScene) {
       pinch = gap;
     } else if (travelled > 6) {
       unhover();
-      scene.autoCamera = false;
+      scene.yawOffset += dx * 0.007;
       scene.userYaw += dx * 0.007;
       scene.userTilt = clamp(scene.userTilt + dy * 0.006, rad(-20), rad(75));
       sync();
@@ -379,9 +386,6 @@ export function setupUI(FlowerScene) {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     state.petals = false;
     $("petals").checked = false;
-    scene.seconds = CFG.introSeconds;
-    scene.paused = true;
-    sync();
   }
 
   let lastTime = performance.now();
