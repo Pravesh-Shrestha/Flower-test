@@ -3,3 +3,4 @@ video/
 __pycache__/
 *.py[cod]
 *.part.mp4
+.claude/

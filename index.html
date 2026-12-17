@@ -2,132 +2,70 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Flower — Interactive 3D ASCII Bouquet</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #050505;
-      --fg: #bebebe;
-      --dim: #828282;
-      --pill: rgba(16, 16, 20, 0.72);
-      --border: rgba(255, 255, 255, 0.16);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html,
-    body {
-      width: 100%;
-      height: 100%;
-      background: var(--bg);
-      color: var(--fg);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace;
-      overflow: hidden;
-      touch-action: none;
-    }
-
-    #stage {
-      display: block;
-      width: 100vw;
-      height: 100dvh;
-      cursor: grab;
-    }
-
-    #stage:active {
-      cursor: grabbing;
-    }
-
-    .hud {
-      position: fixed;
-      left: 24px;
-      bottom: 22px;
-      font-size: 13px;
-      line-height: 1.4;
-      pointer-events: none;
-      user-select: none;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
-    }
-
-    .hud .title {
-      color: var(--fg);
-    }
-
-    .hud .meta {
-      color: var(--dim);
-    }
-
-    .controls {
-      position: fixed;
-      right: 18px;
-      bottom: 18px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 8px;
-      opacity: 0.78;
-      transition: opacity 0.2s ease;
-    }
-
-    .controls:hover,
-    .controls:focus-within {
-      opacity: 1;
-    }
-
-    button {
-      appearance: none;
-      border: 1px solid var(--border);
-      background: var(--pill);
-      color: var(--fg);
-      font: inherit;
-      font-size: 12px;
-      padding: 7px 12px;
-      border-radius: 999px;
-      cursor: pointer;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-    }
-
-    button:hover {
-      border-color: rgba(255, 255, 255, 0.4);
-      color: #ffffff;
-    }
-
-    @media (max-width: 640px) {
-      .hud {
-        left: 14px;
-        bottom: 64px;
-        font-size: 11px;
-      }
-
-      .controls {
-        left: 14px;
-        right: 14px;
-        bottom: 14px;
-        justify-content: center;
-      }
-    }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flower — Interactive 3D Bouquet Studio</title>
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <canvas id="stage" aria-label="Interactive 3D ASCII lily bouquet and morpho butterfly"></canvas>
+  <canvas id="stage" aria-label="Interactive 3D ASCII bouquet. Drag to rotate, click a flower to replace it."></canvas>
 
-  <div class="hud">
-    <div class="title">Flower · drag to orbit · scroll to zoom</div>
-    <div class="meta" id="hud-angle">rotation 030.00°   bloom 0%</div>
-    <div class="meta" id="hud-letters">letters 0</div>
-  </div>
+  <canvas id="fx" aria-hidden="true"></canvas>
 
-  <div class="controls" aria-label="Scene controls">
+  <div id="note" class="note" hidden></div>
+  <div id="tip" class="tip" hidden></div>
+  <div id="toast" class="toast" role="status"></div>
+
+  <nav class="controls" aria-label="Scene controls">
     <button id="btn-toggle" type="button">Pause</button>
     <button id="btn-replay" type="button">Replay</button>
-    <button id="btn-cam" type="button">Auto Cam: On</button>
+    <button id="btn-cam" type="button">Auto spin: on</button>
     <button id="btn-full" type="button">Fullscreen</button>
-  </div>
+    <button id="btn-panel" type="button" class="accent" aria-controls="panel" aria-expanded="true">Hide studio</button>
+  </nav>
+
+  <aside id="panel" class="panel" aria-label="Bouquet studio">
+    <section>
+      <h2>Ready-made bouquets</h2>
+      <div id="presets" class="row"></div>
+    </section>
+
+    <section>
+      <h2>Flowers</h2>
+      <div id="gallery" class="gallery"></div>
+    </section>
+
+    <section class="brush">
+      <h2 id="brush-name"></h2>
+      <p id="brush-meaning"></p>
+      <div id="colors" class="row"></div>
+      <p>Click a bloom in the scene to plant it there, or fill:</p>
+      <div id="apply" class="row"></div>
+    </section>
+
+    <section>
+      <h2>Wrapping paper</h2>
+      <div id="wraps" class="row"></div>
+      <h2>Ribbon</h2>
+      <div id="ribbons" class="row"></div>
+    </section>
+
+    <section>
+      <h2>Scene</h2>
+      <label class="field">Bloom <input id="bloom" type="range" min="0" max="100" value="100" /></label>
+      <div class="field">Butterflies <div id="flies" class="row"></div></div>
+      <label class="check"><input id="petals" type="checkbox" checked /> Falling petals</label>
+      <label class="check"><input id="closeups" type="checkbox" /> Cinematic close-ups</label>
+    </section>
+
+    <section>
+      <h2>Gift it</h2>
+      <input id="message" type="text" maxlength="120" placeholder="Write a message for the card" aria-label="Card message" />
+      <div class="row">
+        <button id="btn-link" type="button">Copy share link</button>
+        <button id="btn-save" type="button">Save picture</button>
+      </div>
+    </section>
+  </aside>
 
   <script type="module" src="./app.js"></script>
 </body>
